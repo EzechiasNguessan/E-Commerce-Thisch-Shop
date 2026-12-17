@@ -26,9 +26,13 @@ Lancer les tests :
 
 - `GET /api/products` : liste des articles
 - `GET /api/products/{id}` : détail d'un article
-- `POST /api/orders` : enregistre une commande en attente de paiement
+- `POST /api/orders` : enregistre une demande de commande en attente de confirmation
 
-Le serveur recalcule le total à partir du catalogue et vérifie que l'article est publié et que les tailles demandées sont disponibles. Les 15 produits initiaux sont en brouillon avec un prix à zéro et ne peuvent pas être commandés. Le paiement Mobile Money n'est pas encore connecté à un opérateur : la commande reste en attente de confirmation.
+Le serveur recalcule le sous-total des articles à partir du catalogue et vérifie que l'article est publié et que les tailles demandées sont disponibles. Les frais de livraison ne sont pas inclus dans ce sous-total et doivent être confirmés avec la boutique après la demande.
+
+La livraison est annoncée dans un délai estimatif de 2 à 7 jours en Côte d'Ivoire, à Abidjan et à l'intérieur du pays. Le paiement à la livraison est accepté ; Mobile Money doit être confirmé manuellement. Aucun paiement n'est débité par le site.
+
+Les 15 produits initiaux sont en brouillon avec un prix à zéro et ne peuvent pas être commandés.
 
 Les données locales sont stockées dans `data/thisch-shop`. Les photos du catalogue sont dans `src/main/resources/static/products`. Les noms sont provisoires ; il faut renseigner le prix et les tailles avant de publier les articles.
 

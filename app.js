@@ -244,7 +244,11 @@ function renderCart() {
     }
     return `
       <article class="cart-line">
-        <div class="cart-line-art" style="--art-bg:${product.artBg}">${garmentSvg(product.kind, product.color)}</div>
+        <div class="cart-line-art" style="--art-bg:${product.artBg}">
+          ${product.imageUrl
+            ? `<img class="product-photo" src="${escapeHtml(product.imageUrl)}" alt="">`
+            : garmentSvg(product.kind, product.color)}
+        </div>
         <div>
           <h3>${product.name}</h3>
           <p class="cart-line-meta">Taille : ${item.size}</p>
@@ -417,7 +421,7 @@ document.querySelector("#checkout-form").addEventListener("submit", async (event
     form.reset();
     checkoutDialog.close();
     setCartOpen(false);
-    showToast(`Commande #${result.id} enregistrée. Paiement à confirmer avec la boutique.`);
+    showToast(`Demande #${result.id} enregistrée. Frais de livraison et paiement à confirmer avec la boutique.`);
   } catch (error) {
     showToast(error.message);
   } finally {

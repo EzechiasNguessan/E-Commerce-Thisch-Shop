@@ -60,7 +60,7 @@ public class CustomerOrder {
         this.deliveryCity = request.deliveryCity().trim();
         this.deliveryAddress = request.deliveryAddress() == null ? "" : request.deliveryAddress().trim();
         this.paymentMethod = request.paymentMethod();
-        this.status = OrderStatus.PENDING_PAYMENT;
+        this.status = OrderStatus.PENDING_CONFIRMATION;
         this.createdAt = Instant.now();
     }
 

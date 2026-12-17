@@ -4,7 +4,7 @@ import java.time.Instant;
 
 public record OrderResponse(
         Long id,
-        long totalXof,
+        long subtotalXof,
         PaymentMethod paymentMethod,
         OrderStatus status,
         Instant createdAt

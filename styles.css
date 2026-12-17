@@ -107,7 +107,7 @@ button {
 }
 
 .main-nav a:hover,
-.site-footer > a:last-child:hover {
+.site-footer > div a:hover {
   color: var(--accent);
 }
 
@@ -337,6 +337,67 @@ p {
   color: #81796e;
   font-size: 8px;
   letter-spacing: 0.16em;
+}
+
+.delivery-banner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 22px 7.1%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px 26px;
+  border-bottom: 1px solid var(--line);
+  background: #fffdf9;
+}
+
+.delivery-banner .eyebrow {
+  margin-bottom: 6px;
+}
+
+.delivery-main {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 19px;
+}
+
+.delivery-main span {
+  padding: 0 5px;
+  color: var(--accent);
+}
+
+.delivery-detail {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.delivery-contact {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.delivery-contact:hover,
+.delivery-phone:hover {
+  color: var(--accent);
+}
+
+.contact-label {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.delivery-phone {
+  grid-column: 1;
+  color: var(--muted);
+  font-size: 10px;
 }
 
 .section-wrap {
@@ -647,6 +708,16 @@ p {
 
 .site-footer p {
   margin: 0;
+}
+
+.site-footer > div {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.site-footer > div a {
+  transition: color 160ms ease;
 }
 
 .wordmark-footer .wordmark-name {
@@ -1115,6 +1186,11 @@ p {
     padding-right: 5%;
     padding-left: 5%;
   }
+
+  .delivery-banner {
+    padding-right: 5%;
+    padding-left: 5%;
+  }
 }
 
 @media (max-width: 600px) {
@@ -1313,6 +1389,29 @@ p {
   .site-footer p {
     order: 1;
     width: 100%;
+  }
+
+  .site-footer > div {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+  }
+
+  .delivery-banner {
+    padding: 21px 23px;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .delivery-contact,
+  .delivery-phone {
+    grid-column: 1;
+    grid-row: auto;
+    align-items: flex-start;
+  }
+
+  .delivery-main {
+    font-size: 17px;
   }
 
   .cart-drawer {

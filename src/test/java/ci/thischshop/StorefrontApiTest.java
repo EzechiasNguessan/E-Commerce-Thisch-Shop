@@ -81,8 +81,8 @@ class StorefrontApiTest {
                         .contentType(APPLICATION_JSON)
                         .content(request))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.totalXof").value(46000))
-                .andExpect(jsonPath("$.status").value("PENDING_PAYMENT"));
+                .andExpect(jsonPath("$.subtotalXof").value(46000))
+                .andExpect(jsonPath("$.status").value("PENDING_CONFIRMATION"));
     }
 
     @Test

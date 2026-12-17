@@ -61,8 +61,26 @@
         </div>
         <div class="hero-bottom">
           <span>STYLE · QUALITÉ · CONFIANCE</span>
-          <span>ABIDJAN, CÔTE D'IVOIRE</span>
+          <span>ABIDJAN & INTÉRIEUR DU PAYS</span>
         </div>
+      </section>
+
+      <section class="delivery-banner" aria-label="Informations de livraison et contact">
+        <div>
+          <p class="eyebrow">Livraison en Côte d'Ivoire</p>
+          <p class="delivery-main">Abidjan et intérieur du pays <span>·</span> 2 à 7 jours</p>
+          <p class="delivery-detail">Frais confirmés avec la boutique avant paiement.</p>
+        </div>
+        <a
+          class="delivery-contact"
+          href="https://wa.me/2250544541366"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="contact-label">WhatsApp boutique</span>
+          <span>+225 05 44 54 13 66 ↗</span>
+        </a>
+        <a class="delivery-phone" href="tel:+2250594913186">Appel : +225 05 94 91 31 86</a>
       </section>
 
       <section class="collection section-wrap" id="collection" aria-labelledby="collection-title">
@@ -117,8 +135,9 @@
       </a>
       <p>© <span id="current-year"></span> Thisch-Shop · Côte d'Ivoire</p>
       <div>
+        <a href="https://wa.me/2250544541366" target="_blank" rel="noopener noreferrer">WhatsApp boutique</a>
         <a href="/admin.html">Administration</a>
-        <a href="#collection" style="margin-left: 18px;">Retour en haut ↑</a>
+        <a href="#collection">Retour en haut ↑</a>
       </div>
     </footer>
 
@@ -138,9 +157,9 @@
         <button class="text-link" id="continue-shopping" type="button">Continuer mes achats <span aria-hidden="true">↗</span></button>
       </div>
       <div class="cart-footer" id="cart-footer" hidden>
-        <div class="subtotal-row"><span>Sous-total estimé</span><strong id="cart-subtotal"></strong></div>
+        <div class="subtotal-row"><span>Sous-total articles</span><strong id="cart-subtotal"></strong></div>
         <p class="checkout-note">
-          La commande sera enregistrée en attente de confirmation. Aucun paiement n'est débité sur ce site.
+          Hors livraison. Frais confirmés par la boutique avant paiement.
         </p>
         <button class="button button-dark checkout-button" id="checkout-button" type="button" disabled>
           Connexion au serveur…
@@ -170,7 +189,11 @@
           <option value="MOBILE_MONEY">Mobile Money — confirmation par la boutique</option>
           <option value="CASH_ON_DELIVERY">Paiement à la livraison</option>
         </select>
-        <p class="checkout-disclaimer">Cette étape enregistre votre commande. Le paiement Mobile Money n'est pas encore automatisé.</p>
+        <p class="checkout-disclaimer">
+          Livraison en 2 à 7 jours en Côte d'Ivoire. Les frais sont confirmés avec vous avant paiement.
+          Le paiement à la livraison est accepté ; Mobile Money doit être confirmé manuellement.
+          Cette demande n'effectue aucun débit.
+        </p>
         <button class="button button-dark checkout-submit" id="checkout-submit" type="submit">Enregistrer ma commande</button>
       </form>
     </dialog>
