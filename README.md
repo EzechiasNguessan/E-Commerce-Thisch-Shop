@@ -4,7 +4,7 @@ Boutique de démonstration servie par Spring Boot. Le catalogue et les commandes
 
 ## Prérequis
 
-- Java 21
+- Java 25
 
 ## Démarrer
 
