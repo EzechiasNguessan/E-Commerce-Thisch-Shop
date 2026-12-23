@@ -7,10 +7,13 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 
 @Entity
@@ -46,6 +49,13 @@ public class Product {
     @OrderColumn(name = "size_order")
     @Column(name = "size_value", nullable = false, length = 12)
     private List<String> sizes;
+
+    // Taille absente de cette table = stock non suivi.
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "product_stock", joinColumns = @JoinColumn(name = "product_id"))
+    @MapKeyColumn(name = "size_value", length = 12)
+    @Column(name = "quantity", nullable = false)
+    private Map<String, Integer> stock = new HashMap<>();
 
     @Column(nullable = false, length = 500)
     private String description;
@@ -133,6 +143,28 @@ public class Product {
 
     public boolean isAvailableForSale() {
         return availableForSale;
+    }
+
+    public Map<String, Integer> getStock() {
+        return Map.copyOf(stock);
+    }
+
+    public void replaceStock(Map<String, Integer> values) {
+        stock.clear();
+        stock.putAll(values);
+    }
+
+    public boolean hasStock(String size, int quantity) {
+        Integer left = stock.get(size);
+        return left == null || left >= quantity;
+    }
+
+    public boolean moveStock(String size, int delta) {
+        Integer left = stock.get(size);
+        if (left == null) return true;
+        if (left + delta < 0) return false;
+        stock.put(size, left + delta);
+        return true;
     }
 
     public void update(

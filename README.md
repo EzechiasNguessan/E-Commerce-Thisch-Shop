@@ -36,6 +36,20 @@ Les 15 produits initiaux sont en brouillon avec un prix à zéro et ne peuvent p
 
 Les données locales sont stockées dans `data/thisch-shop`. Les photos du catalogue sont dans `src/main/resources/static/products`. Les noms sont provisoires ; il faut renseigner le prix et les tailles avant de publier les articles.
 
+## Nouveautés de l'administration
+
+- Commandes : liste, confirmation, annulation, livraison, lien WhatsApp vers le client. La liste se rafraîchit toutes les 30 s.
+- Stock par taille (facultatif), décrémenté à la confirmation.
+- Envoi de photos (stockées dans `uploads/`, à sauvegarder avec la base).
+
+## Mise en production
+
+Profil `prod` (PostgreSQL), avec les variables `DATABASE_URL` (format `jdbc:postgresql://hote:5432/base`), `DATABASE_USER`, `DATABASE_PASSWORD` et `THISCH_ADMIN_PASSWORD`. Placer le site derrière HTTPS. Un `Dockerfile` est fourni.
+
+## Test de bout en bout
+
+Application démarrée avec le mot de passe `Test123!` sur une base jetable : `python tests/smoke.py`
+
 ## Administration
 
 Ouvrir `http://localhost:8080/admin.html` avec les identifiants configurés dans `src/main/resources/application-local.properties`.

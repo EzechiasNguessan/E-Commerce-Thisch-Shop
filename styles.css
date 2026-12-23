@@ -50,6 +50,10 @@ button {
   color: inherit;
 }
 
+.preview-notice[hidden] {
+  display: none;
+}
+
 .preview-notice {
   padding: 9px 20px;
   background: #28251f;
@@ -1446,4 +1450,15 @@ p {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.cart-line-art {
+  position: relative;
+  overflow: hidden;
+}
+
+.cart-line-art .product-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }

@@ -11,7 +11,7 @@
       .admin-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
       .admin-heading h1 { margin: 5px 0 0; font-family: Georgia, serif; font-size: 38px; }
       .admin-grid { display: grid; grid-template-columns: 330px 1fr; gap: 24px; }
-      .admin-card { background: #fffdf9; border: 1px solid #e8e1d6; padding: 22px; }
+      .admin-card { min-width: 0; background: #fffdf9; border: 1px solid #e8e1d6; padding: 22px; }
       .admin-card h2 { margin: 0 0 18px; font-family: Georgia, serif; font-size: 22px; }
       .admin-form label { display: block; margin: 12px 0 6px; font-size: 11px; font-weight: 700; }
       .admin-form input, .admin-form select, .admin-form textarea {
@@ -32,7 +32,7 @@
       .edit-button { border: 0; border-bottom: 1px solid #9c8b72; background: transparent; cursor: pointer; font-size: 10px; }
       .admin-message { min-height: 20px; margin: 12px 0 0; color: #77736b; font-size: 11px; }
       @media (max-width: 800px) {
-        .admin-grid { grid-template-columns: 1fr; }
+        .admin-grid { grid-template-columns: minmax(0, 1fr); }
         .admin-heading { align-items: flex-start; }
         .product-table-wrap { overflow-x: auto; }
         .product-table { min-width: 620px; }
@@ -48,6 +48,14 @@
         </div>
         <a class="text-link" href="/">Voir la boutique ↗</a>
       </div>
+      <section class="admin-card" style="margin-bottom:24px">
+        <h2>Commandes <span id="order-count"></span></h2>
+        <p class="admin-message" id="order-message" role="status"></p>
+        <div class="product-table-wrap"><table class="product-table">
+          <thead><tr><th>N° / date</th><th>Client</th><th>Articles</th><th>Total</th><th>Statut</th><th>Actions</th></tr></thead>
+          <tbody id="admin-orders"></tbody>
+        </table></div>
+      </section>
       <div class="admin-grid">
         <section class="admin-card">
           <h2 id="form-title">Ajouter un article</h2>
@@ -69,9 +77,13 @@
             <input id="product-price" type="number" min="0" step="100" value="0" required />
             <label for="product-sizes">Tailles, séparées par des virgules</label>
             <input id="product-sizes" placeholder="S, M, L, XL" />
+            <label for="product-stock">Stock par taille (facultatif)</label>
+            <input id="product-stock" placeholder="S:5, M:3" />
             <label for="product-tag">Étiquette</label>
             <input id="product-tag" maxlength="40" value="Nouveau" required />
-            <label for="product-image">Image / chemin</label>
+            <label for="product-file">Photo (JPEG ou PNG, 5 Mo max)</label>
+            <input id="product-file" type="file" accept="image/jpeg,image/png" />
+            <label for="product-image">Chemin de l'image</label>
             <input id="product-image" maxlength="300" placeholder="/products/nom-fichier.jpg" />
             <label for="product-description">Description</label>
             <textarea id="product-description" maxlength="500"></textarea>

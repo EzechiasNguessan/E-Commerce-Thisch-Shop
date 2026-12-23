@@ -1,5 +1,6 @@
 /target/
 /data/
+/uploads/
 *.mv.db
 *.trace.db
 /src/main/resources/application-local.properties

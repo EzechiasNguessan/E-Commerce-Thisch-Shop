@@ -36,6 +36,16 @@ public class ApiExceptionHandler {
                 .body(new ApiError("VALIDATION_ERROR", exception.getMessage()));
     }
 
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public ResponseEntity<ApiError> handleStatus(org.springframework.web.server.ResponseStatusException e) {
+        return ResponseEntity.status(e.getStatusCode()).body(new ApiError("ERROR", e.getReason()));
+    }
+
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiError> handleUnreadable(Exception e) {
+        return ResponseEntity.badRequest().body(new ApiError("VALIDATION_ERROR", "La demande est illisible."));
+    }
+
     public record ApiError(String code, String message) {
     }
 }

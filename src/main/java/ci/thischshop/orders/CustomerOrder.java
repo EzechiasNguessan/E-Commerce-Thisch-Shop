@@ -11,6 +11,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,6 +42,7 @@ public class CustomerOrder {
     private PaymentMethod paymentMethod;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = false, length = 30)
     private OrderStatus status;
 
@@ -68,6 +72,13 @@ public class CustomerOrder {
         items.add(item);
         item.setCustomerOrder(this);
     }
+
+    void setStatus(OrderStatus status) { this.status = status; }
+    public String getCustomerName() { return customerName; }
+    public String getPhone() { return phone; }
+    public String getDeliveryCity() { return deliveryCity; }
+    public String getDeliveryAddress() { return deliveryAddress; }
+    public List<OrderItem> getItems() { return items; }
 
     public Long getId() {
         return id;

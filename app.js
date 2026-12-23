@@ -1,78 +1,4 @@
-const demoProducts = [
-  {
-    id: "robe-eden",
-    name: "Robe Eden",
-    category: "Robes",
-    price: 32500,
-    tag: "Sélection",
-    kind: "dress",
-    color: "#b1a58f",
-    artBg: "#e9e3d8",
-    sizes: ["S", "M", "L", "XL"],
-    description: "Une silhouette fluide et facile à porter, pensée pour accompagner vos journées avec élégance.",
-  },
-  {
-    id: "chemise-noe",
-    name: "Chemise Noé",
-    category: "Hauts",
-    price: 18500,
-    tag: "Essentiel",
-    kind: "shirt",
-    color: "#e8e0d1",
-    artBg: "#e6e9e4",
-    sizes: ["S", "M", "L", "XL"],
-    description: "Une chemise intemporelle aux lignes épurées, à porter seule ou en superposition.",
-  },
-  {
-    id: "ensemble-sira",
-    name: "Ensemble Sira",
-    category: "Ensembles",
-    price: 42000,
-    tag: "Ensemble",
-    kind: "set",
-    color: "#887c68",
-    artBg: "#e8ded3",
-    sizes: ["S", "M", "L"],
-    description: "Un ensemble coordonné qui compose une tenue complète en un seul geste.",
-  },
-  {
-    id: "pantalon-kora",
-    name: "Pantalon Kora",
-    category: "Bas",
-    price: 24000,
-    tag: "Nouveau",
-    kind: "trousers",
-    color: "#6b6d62",
-    artBg: "#e7e4dc",
-    sizes: ["S", "M", "L", "XL"],
-    description: "Une coupe élégante et confortable, facile à associer à vos pièces préférées.",
-  },
-  {
-    id: "blouse-aya",
-    name: "Blouse Aya",
-    category: "Hauts",
-    price: 21500,
-    tag: "Sélection",
-    kind: "blouse",
-    color: "#b68e7c",
-    artBg: "#eee5dc",
-    sizes: ["S", "M", "L"],
-    description: "Une blouse délicate aux détails sobres, pour une allure naturellement soignée.",
-  },
-  {
-    id: "robe-alma",
-    name: "Robe Alma",
-    category: "Robes",
-    price: 35000,
-    tag: "Nouveau",
-    kind: "dress",
-    color: "#59645b",
-    artBg: "#e3e7df",
-    sizes: ["S", "M", "L", "XL"],
-    description: "Une robe au tombé gracieux, conçue pour passer simplement du jour au soir.",
-  },
-];
-let products = demoProducts;
+let products = [];
 let backendAvailable = false;
 
 const currency = new Intl.NumberFormat("fr-CI", {
@@ -109,8 +35,8 @@ function loadCart() {
 
     return Object.fromEntries(
       Object.entries(savedCart).filter(([id, item]) => {
-        return products.some((product) => product.id === item?.productId)
-          && item
+        return item
+          && typeof item.productId === "string"
           && Number.isInteger(item.quantity)
           && item.quantity > 0
           && typeof item.size === "string";
@@ -153,8 +79,8 @@ function renderProducts() {
 
   productGrid.innerHTML = visibleProducts.map((product) => `
     <article class="product-card">
-      <button class="product-image-button" type="button" data-open-product="${product.id}" aria-label="Voir ${product.name}">
-        <div class="product-art" style="--art-bg:${product.artBg}">
+      <button class="product-image-button" type="button" data-open-product="${escapeHtml(product.id)}" aria-label="Voir ${escapeHtml(product.name)}">
+        <div class="product-art" style="--art-bg:${escapeHtml(product.artBg)}">
           ${product.imageUrl
             ? `<img class="product-photo" src="${escapeHtml(product.imageUrl)}" alt="${escapeHtml(product.name)}" loading="lazy">`
             : garmentSvg(product.kind, product.color)}
@@ -195,17 +121,30 @@ function openProduct(productId) {
   document.querySelector("#dialog-description").textContent = product.description;
   const sizeSelect = document.querySelector("#size-select");
   sizeSelect.innerHTML = product.sizes.length > 0
-    ? product.sizes.map((size) => `<option value="${escapeHtml(size)}">${escapeHtml(size)}</option>`).join("")
+    ? product.sizes.map((size) => `<option value="${escapeHtml(size)}" ${maxQuantity(product, size) === 0 ? "disabled" : ""}>${escapeHtml(size)}${maxQuantity(product, size) === 0 ? " (épuisé)" : ""}</option>`).join("")
     : '<option value="">Tailles à définir</option>';
   sizeSelect.disabled = !product.availableForSale || product.sizes.length === 0;
   const addButton = document.querySelector("#dialog-add");
-  addButton.disabled = !product.availableForSale;
-  addButton.textContent = product.availableForSale ? "Ajouter au panier" : "Article non disponible";
+  const soldOut = product.sizes.every((size) => maxQuantity(product, size) === 0);
+  if (!soldOut) {
+    sizeSelect.value = product.sizes.find((size) => maxQuantity(product, size) > 0);
+  }
+  addButton.disabled = !product.availableForSale || soldOut;
+  addButton.textContent = !product.availableForSale ? "Article non disponible" : soldOut ? "Épuisé" : "Ajouter au panier";
   productDialog.showModal();
+}
+
+function maxQuantity(product, size) {
+  return Math.min(10, product?.stock?.[size] ?? 10);
 }
 
 function addToCart(productId, size) {
   const key = `${productId}:${size}`;
+  const product = products.find((item) => item.id === productId);
+  if ((cart[key]?.quantity ?? 0) >= maxQuantity(product, size)) {
+    showToast("Quantité maximale atteinte pour cette taille.");
+    return;
+  }
   if (cart[key]) {
     cart[key].quantity += 1;
   } else {
@@ -220,7 +159,8 @@ function updateQuantity(key, amount) {
   if (!cart[key]) {
     return;
   }
-  cart[key].quantity += amount;
+  const product = products.find((item) => item.id === cart[key].productId);
+  cart[key].quantity = Math.min(cart[key].quantity + amount, maxQuantity(product, cart[key].size));
   if (cart[key].quantity <= 0) {
     delete cart[key];
   }
@@ -244,20 +184,20 @@ function renderCart() {
     }
     return `
       <article class="cart-line">
-        <div class="cart-line-art" style="--art-bg:${product.artBg}">
+        <div class="cart-line-art" style="--art-bg:${escapeHtml(product.artBg)}">
           ${product.imageUrl
             ? `<img class="product-photo" src="${escapeHtml(product.imageUrl)}" alt="">`
             : garmentSvg(product.kind, product.color)}
         </div>
         <div>
-          <h3>${product.name}</h3>
-          <p class="cart-line-meta">Taille : ${item.size}</p>
-          <div class="quantity-controls" aria-label="Quantité de ${product.name}">
-            <button type="button" data-cart-action="decrease" data-cart-key="${key}" aria-label="Retirer un article">−</button>
+          <h3>${escapeHtml(product.name)}</h3>
+          <p class="cart-line-meta">Taille : ${escapeHtml(item.size)}</p>
+          <div class="quantity-controls" aria-label="Quantité de ${escapeHtml(product.name)}">
+            <button type="button" data-cart-action="decrease" data-cart-key="${escapeHtml(key)}" aria-label="Retirer un article">−</button>
             <span>${item.quantity}</span>
-            <button type="button" data-cart-action="increase" data-cart-key="${key}" aria-label="Ajouter un article">+</button>
+            <button type="button" data-cart-action="increase" data-cart-key="${escapeHtml(key)}" aria-label="Ajouter un article" ${item.quantity >= maxQuantity(product, item.size) ? "disabled" : ""}>+</button>
           </div>
-          <button class="remove-item" type="button" data-cart-action="remove" data-cart-key="${key}">Supprimer</button>
+          <button class="remove-item" type="button" data-cart-action="remove" data-cart-key="${escapeHtml(key)}">Supprimer</button>
         </div>
         <span class="cart-line-price">${currency.format(product.price * item.quantity)}</span>
       </article>
@@ -270,47 +210,46 @@ function renderCart() {
   cartSubtotal.textContent = currency.format(subtotal);
 }
 
-async function loadProducts() {
-  if (window.location.protocol === "file:") {
-    return;
-  }
+// Les filtres et le bandeau suivent le catalogue réel.
+function renderCatalogInfo() {
+  const categories = ["Tout", ...new Set(products.map((product) => product.category))];
+  document.querySelector(".filter-list").innerHTML = categories.map((category) =>
+    `<button class="filter-chip${category === activeCategory ? " is-active" : ""}" type="button" data-category="${escapeHtml(category)}">${escapeHtml(category)}</button>`).join("");
+  const drafts = products.filter((product) => !product.availableForSale).length;
+  const notice = document.querySelector(".preview-notice");
+  notice.hidden = drafts === 0;
+  notice.textContent = `${drafts} modèle(s) en préparation, bientôt disponible(s).`;
+}
 
+async function loadProducts() {
   try {
     const response = await fetch("/api/products");
     if (!response.ok) {
       throw new Error(`Le serveur a répondu avec le statut ${response.status}.`);
     }
-
-    const serverProducts = await response.json();
-    if (!Array.isArray(serverProducts) || serverProducts.length === 0) {
-      throw new Error("Le catalogue du serveur est vide.");
-    }
-
-    products = serverProducts;
-    const activeProducts = new Set(
-      products
-        .filter((product) => product.availableForSale && product.price > 0)
-        .map((product) => product.id),
-    );
-    cart = Object.fromEntries(
-      Object.entries(cart).filter(([, item]) => {
-        const product = products.find((candidate) => candidate.id === item.productId);
-        return activeProducts.has(item.productId) && product.sizes.includes(item.size);
-      }),
-    );
+    products = await response.json();
+    // Le panier n'est nettoyé qu'une fois le vrai catalogue reçu.
+    cart = Object.fromEntries(Object.entries(cart).flatMap(([key, item]) => {
+      const product = products.find((candidate) => candidate.id === item.productId);
+      if (!product?.availableForSale || product.price <= 0 || !product.sizes.includes(item.size)) {
+        return [];
+      }
+      const quantity = Math.min(item.quantity, maxQuantity(product, item.size));
+      return quantity > 0 ? [[key, { ...item, quantity }]] : [];
+    }));
     saveCart();
     backendAvailable = true;
     const checkoutButton = document.querySelector("#checkout-button");
     checkoutButton.disabled = false;
     checkoutButton.textContent = "Finaliser ma commande";
+    noResults.textContent = "Aucun article ne correspond à votre recherche.";
+    renderCatalogInfo();
     renderProducts();
     renderCart();
   } catch (error) {
-    console.info("Catalogue de démonstration affiché ; backend Spring Boot non connecté.", error);
-    products = demoProducts;
-    backendAvailable = false;
-    renderProducts();
-    renderCart();
+    console.warn("Catalogue indisponible.", error);
+    noResults.textContent = "La boutique est momentanément indisponible. Contactez-nous sur WhatsApp.";
+    noResults.hidden = false;
   }
 }
 
@@ -417,6 +356,7 @@ document.querySelector("#checkout-form").addEventListener("submit", async (event
 
     cart = {};
     saveCart();
+    loadProducts();
     renderCart();
     form.reset();
     checkoutDialog.close();
@@ -455,6 +395,4 @@ cartItems.addEventListener("click", (event) => {
 });
 
 document.querySelector("#current-year").textContent = new Date().getFullYear();
-renderProducts();
-renderCart();
 loadProducts();

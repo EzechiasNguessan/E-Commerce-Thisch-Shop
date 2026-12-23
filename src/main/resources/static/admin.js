@@ -7,6 +7,7 @@ function showMessage(text) {
 }
 
 async function requestJson(url, options = {}) {
+  options.headers = { ...options.headers, "X-Requested-With": "admin" };
   const response = await fetch(url, options);
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -63,6 +64,7 @@ table.addEventListener("click", (event) => {
   document.querySelector("#product-category").value = product.category;
   document.querySelector("#product-price").value = product.price || 0;
   document.querySelector("#product-sizes").value = product.sizes.join(", ");
+  document.querySelector("#product-stock").value = Object.entries(product.stock).map(([size, left]) => `${size}:${left}`).join(", ");
   document.querySelector("#product-tag").value = product.tag;
   document.querySelector("#product-image").value = product.imageUrl || "";
   document.querySelector("#product-description").value = product.description || "";
@@ -89,7 +91,18 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
+  const stock = {};
+  for (const part of document.querySelector("#product-stock").value.split(",").map((value) => value.trim()).filter(Boolean)) {
+    const match = part.match(/^(.+?)\s*:\s*(\d+)$/);
+    if (!match || !sizes.includes(match[1])) {
+      showMessage(`Stock invalide : « ${part} ». Format attendu : S:5, M:3, avec des tailles listées.`);
+      return;
+    }
+    stock[match[1]] = Number(match[2]);
+  }
+
   const payload = {
+    stock,
     name: document.querySelector("#product-name").value,
     category: document.querySelector("#product-category").value,
     price,
@@ -117,10 +130,73 @@ form.addEventListener("submit", async (event) => {
       showMessage("Article créé.");
     }
     resetForm();
+    showMessage("Article enregistré.");
     await loadProducts();
   } catch (error) {
     showMessage(error.message);
   }
 });
 
+document.querySelector("#product-file").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const data = new FormData();
+  data.append("file", file);
+  try {
+    const result = await requestJson("/api/admin/images", { method: "POST", body: data });
+    document.querySelector("#product-image").value = result.url;
+    showMessage("Photo envoyée. Enregistrez l'article.");
+  } catch (error) {
+    showMessage(error.message);
+  }
+});
+
+const orderTable = document.querySelector("#admin-orders");
+const statusLabels = { PENDING_CONFIRMATION: "À confirmer", CONFIRMED: "Confirmée", DELIVERED: "Livrée", CANCELLED: "Annulée" };
+const nextStatuses = {
+  PENDING_CONFIRMATION: [["CONFIRMED", "Confirmer"], ["CANCELLED", "Annuler"]],
+  CONFIRMED: [["DELIVERED", "Livrée"], ["CANCELLED", "Annuler"]],
+};
+
+async function loadOrders() {
+  try {
+    const orders = await requestJson("/api/admin/orders");
+    const pending = orders.filter((order) => order.status === "PENDING_CONFIRMATION").length;
+    document.querySelector("#order-count").textContent = pending ? `(${pending} à confirmer)` : "";
+    document.title = `${pending ? `(${pending}) ` : ""}Thisch-Shop — Administration`;
+    orderTable.innerHTML = orders.length === 0 ? '<tr><td colspan="6">Aucune commande.</td></tr>' : orders.map((order) => {
+      let phone = order.phone.replace(/\D/g, "");
+      if (phone.length === 10) phone = `225${phone}`;
+      return `<tr>
+        <td>#${order.id}<br>${new Date(order.createdAt).toLocaleString("fr-CI")}</td>
+        <td><strong>${escapeHtml(order.customerName)}</strong><br><a href="https://wa.me/${phone}" target="_blank" rel="noopener">${escapeHtml(order.phone)}</a><br>${escapeHtml(order.deliveryCity)} ${escapeHtml(order.deliveryAddress)}</td>
+        <td>${order.items.map((item) => `${item.quantity} × ${escapeHtml(item.productName)} (${escapeHtml(item.size)})`).join("<br>")}</td>
+        <td>${new Intl.NumberFormat("fr-CI").format(order.subtotalXof)} FCFA<br>${order.paymentMethod === "MOBILE_MONEY" ? "Mobile Money" : "À la livraison"}</td>
+        <td>${statusLabels[order.status]}</td>
+        <td>${(nextStatuses[order.status] || []).map(([status, label]) => `<button class="edit-button" type="button" data-order="${order.id}" data-status="${status}">${label}</button>`).join(" ")}</td>
+      </tr>`;
+    }).join("");
+  } catch (error) {
+    document.querySelector("#order-message").textContent = error.message;
+  }
+}
+
+orderTable.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-order]");
+  if (!button) return;
+  document.querySelector("#order-message").textContent = "";
+  try {
+    await requestJson(`/api/admin/orders/${button.dataset.order}/status`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: button.dataset.status }),
+    });
+    await Promise.all([loadOrders(), loadProducts()]);
+  } catch (error) {
+    document.querySelector("#order-message").textContent = error.message;
+  }
+});
+
 loadProducts();
+loadOrders();
+setInterval(loadOrders, 30000);

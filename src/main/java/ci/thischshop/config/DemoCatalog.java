@@ -14,16 +14,9 @@ public class DemoCatalog {
     @Bean
     CommandLineRunner seedProducts(ProductRepository products) {
         return args -> {
-            List<String> oldDemoIds = List.of(
-                    "robe-eden",
-                    "chemise-noe",
-                    "ensemble-sira",
-                    "pantalon-kora",
-                    "blouse-aya",
-                    "robe-alma"
-            );
-            products.deleteAllById(oldDemoIds);
-            products.saveAll(createDraftCatalog());
+            if (products.count() == 0) {
+                products.saveAll(createDraftCatalog());
+            }
         };
     }
 

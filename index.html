@@ -13,9 +13,7 @@
     <script src="app.js" defer></script>
   </head>
   <body>
-    <div class="preview-notice">
-      15 modèles en préparation — noms provisoires, prix et tailles à compléter avant la vente.
-    </div>
+    <div class="preview-notice" hidden></div>
 
     <header class="site-header">
       <a class="wordmark" href="#" aria-label="Thisch-Shop, accueil">
@@ -94,11 +92,6 @@
 
         <div class="collection-tools">
           <div class="filter-list" role="group" aria-label="Filtrer par catégorie">
-            <button class="filter-chip is-active" type="button" data-category="Tout">Tout</button>
-            <button class="filter-chip" type="button" data-category="Robes">Robes</button>
-            <button class="filter-chip" type="button" data-category="Costumes">Costumes</button>
-            <button class="filter-chip" type="button" data-category="Ensembles">Ensembles</button>
-            <button class="filter-chip" type="button" data-category="Tenues traditionnelles">Tenues traditionnelles</button>
           </div>
           <label class="search-box">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -136,7 +129,7 @@
       <p>© <span id="current-year"></span> Thisch-Shop · Côte d'Ivoire</p>
       <div>
         <a href="https://wa.me/2250544541366" target="_blank" rel="noopener noreferrer">WhatsApp boutique</a>
-        <a href="/admin.html">Administration</a>
+        <a href="confidentialite.html">Confidentialité</a>
         <a href="#collection">Retour en haut ↑</a>
       </div>
     </footer>
@@ -194,6 +187,7 @@
           Le paiement à la livraison est accepté ; Mobile Money doit être confirmé manuellement.
           Cette demande n'effectue aucun débit.
         </p>
+        <p class="checkout-disclaimer">Vos coordonnées servent à traiter votre commande. <a href="confidentialite.html" target="_blank">En savoir plus</a></p>
         <button class="button button-dark checkout-submit" id="checkout-submit" type="submit">Enregistrer ma commande</button>
       </form>
     </dialog>

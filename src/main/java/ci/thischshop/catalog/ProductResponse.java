@@ -14,7 +14,8 @@ public record ProductResponse(
         List<String> sizes,
         String description,
         String imageUrl,
-        boolean availableForSale
+        boolean availableForSale,
+        java.util.Map<String, Integer> stock
 ) {
     public static ProductResponse from(Product product) {
         return new ProductResponse(
@@ -29,7 +30,8 @@ public record ProductResponse(
                 product.getSizes(),
                 product.getDescription(),
                 product.getImageUrl(),
-                product.isAvailableForSale()
+                product.isAvailableForSale(),
+                product.getStock()
         );
     }
 }

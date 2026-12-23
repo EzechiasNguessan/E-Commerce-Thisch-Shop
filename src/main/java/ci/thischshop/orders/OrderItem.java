@@ -47,6 +47,12 @@ public class OrderItem {
         this.unitPriceXof = unitPriceXof;
     }
 
+    public String getProductId() { return productId; }
+    public String getProductName() { return productName; }
+    public String getSize() { return size; }
+    public int getQuantity() { return quantity; }
+    public long getUnitPriceXof() { return unitPriceXof; }
+
     void setCustomerOrder(CustomerOrder customerOrder) {
         this.customerOrder = customerOrder;
     }
